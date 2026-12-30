@@ -295,7 +295,7 @@ class RunSummaryTests(unittest.TestCase):
 
 
 class DatabaseReplacementTests(unittest.TestCase):
-    def test_upserts_new_rows_before_removing_stale_rows(self):
+    def test_upserts_new_rows_without_deleting_price_history(self):
         database = mock.Mock()
         query = mock.Mock()
         database.table.return_value = query
@@ -317,10 +317,7 @@ class DatabaseReplacementTests(unittest.TestCase):
         )
 
         query.upsert.assert_called_once()
-        query.delete.assert_called_once()
-        query.neq.assert_called_once_with(
-            "updated_at", "2026-08-17T00:00:00+00:00"
-        )
+        query.delete.assert_not_called()
 
 
 class CacheRevalidationTests(unittest.TestCase):

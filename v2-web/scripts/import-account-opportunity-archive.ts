@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 import { createClient } from '@supabase/supabase-js';
 import { publicOpportunityMarkdown } from '../src/lib/opportunity-markdown';
+import { requireRecentReport } from '../src/lib/radar-freshness';
 
 const DATE_FILE_PATTERN = /^\d{4}-\d{2}-\d{2}\.md$/;
 const FRONT_MATTER_PATTERN = /^---\s*\r?\n([\s\S]*?)\r?\n---\s*\r?\n([\s\S]*)$/;
@@ -137,7 +138,15 @@ async function main() {
     }
   }
 
+  // A successful write of old rows must not mask a stalled daily feed.
+  const latest = rows.at(-1)!;
+  const { data: published, error: latestError } = await supabase.from('account_opportunities')
+    .select('report_date,source_sha').eq('report_date', latest.report_date).single();
+  if (latestError) throw latestError;
+  if (published?.source_sha !== latest.source_sha) throw new Error('archive_latest_mismatch');
+  requireRecentReport(latest.report_date);
   console.log(JSON.stringify({
+    latestReport: latest.report_date,
     discovered: rows.length,
     imported: changedRows.length,
     skipped: rows.length - changedRows.length,

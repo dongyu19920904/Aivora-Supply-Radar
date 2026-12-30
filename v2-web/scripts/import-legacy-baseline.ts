@@ -183,7 +183,7 @@ async function main() {
 
   const targetIdsBySlug = new Map<string, string>();
   let reconciledTargets = 0;
-  let removedDuplicateTargets = 0;
+  let archivedDuplicateTargets = 0;
   for (const merchant of merchants) {
     const remarks = `Imported from verified V1 merchant ${merchant.slug}`;
     const scrapeUrl = `${sourceBase}/api/v1/merchants?slug=${encodeURIComponent(merchant.slug)}`;
@@ -192,11 +192,11 @@ async function main() {
     if (duplicateIds.length) {
       const { error: duplicateError } = await supabase
         .from('crawler_targets')
-        .delete()
+        .update({ is_active: false })
         .eq('scraper_type', 'legacy-v1-api')
         .in('id', duplicateIds);
       if (duplicateError) throw duplicateError;
-      removedDuplicateTargets += duplicateIds.length;
+      archivedDuplicateTargets += duplicateIds.length;
     }
 
     const targetRow = {
@@ -371,7 +371,7 @@ async function main() {
     opportunities: opportunityCount,
     priceChanges: changeCount,
     reconciledTargets,
-    removedDuplicateTargets,
+    archivedDuplicateTargets,
     supersededOffersRetained: reconciliation.superseded.length,
     validation: 'passed',
   }));

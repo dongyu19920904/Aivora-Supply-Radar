@@ -105,6 +105,7 @@ async function main() {
   let outOfStockWithPositiveInventory = 0;
   let inStockWithNonPositivePrice = 0;
   let newestCrawledAt = '';
+  let latestMarketObservation = 0;
   let oldestCrawledAt = '';
   let offersOnAliasCatalog = 0;
   const productsWithAvailableOffers = new Set<string>();
@@ -127,6 +128,9 @@ async function main() {
       outOfStockWithPositiveInventory += 1;
     }
     const crawledAt = offer.last_crawled_at || offer.updated_at;
+    if (source === 'priceai' && offer.status === 'in_stock' && offer.last_crawled_at) {
+      latestMarketObservation = Math.max(latestMarketObservation, Date.parse(offer.last_crawled_at) || 0);
+    }
     if (crawledAt && (!newestCrawledAt || crawledAt > newestCrawledAt)) newestCrawledAt = crawledAt;
     if (crawledAt && (!oldestCrawledAt || crawledAt < oldestCrawledAt)) oldestCrawledAt = crawledAt;
     if (offer.canonical_product_id) {
@@ -175,6 +179,7 @@ async function main() {
     outOfStockWithPositiveInventory,
     inStockWithNonPositivePrice,
     newestCrawledAt,
+    latestInStockMarketObservation: latestMarketObservation ? new Date(latestMarketObservation).toISOString() : null,
     oldestCrawledAt,
     chatGptPlus: {
       total: chatGptPlusOffers.length,
@@ -195,6 +200,8 @@ async function main() {
   };
 
   if (sourceCounts.priceai < 5_000) throw new Error(`audit_priceai_count_too_small:${sourceCounts.priceai}`);
+  const marketAge = Date.now() - latestMarketObservation;
+  if (marketAge < -300_000 || marketAge >= 48 * 3600_000) throw new Error(`audit_market_stale:${audit.latestInStockMarketObservation}`);
   if (invalidHttpsUrls || missingCatalog || missingTarget || duplicateKeys.size) {
     throw new Error(`audit_integrity_failed:${JSON.stringify(audit)}`);
   }
