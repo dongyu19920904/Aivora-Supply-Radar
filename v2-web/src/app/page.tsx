@@ -145,7 +145,7 @@ export default async function HomePage() {
 
           <aside className="mt-4 flex flex-wrap items-center justify-between gap-x-5 gap-y-1 rounded-2xl border border-gray-200 bg-white px-6 py-3">
             <p className="text-sm leading-6 text-gray-700">核对订阅权益时，先分清套餐到期日和使用额度重置时间。</p>
-            <a href="https://resets.aivora.cn/" className="inline-flex min-h-11 items-center gap-1 rounded text-sm font-bold text-emerald-800 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4">
+            <a href="https://resets.aivora.cn/" className="inline-flex min-h-11 items-center gap-1 rounded text-sm font-bold text-gray-950 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4">
               查询 AI 额度重置时间 <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
           </aside>

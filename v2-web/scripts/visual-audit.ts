@@ -114,10 +114,40 @@ try {
       { timeout: 10_000 },
     );
     await page.evaluate(() => document.fonts.ready);
+    // SSR controls are visible before the client attaches handlers. Do not
+    // send the first keyboard/mouse event to an inert server-rendered node.
+    const waitForMount = (selector: string) => page.waitForFunction((target) => {
+      const element = document.querySelector(target);
+      return element && Object.keys(element).some((key) => key.startsWith('__reactProps$'));
+    }, selector);
+    if (auditCase.path === '/') {
+      await waitForMount('footer a[data-retail-store-link]');
+      const href = 'https://resets.aivora.cn/';
+      const link = page.locator(`main aside a[href="${href}"]`);
+      const ssr = await response?.text();
+      if (ssr?.match(/<a\b[^>]*href="https:\/\/resets\.aivora\.cn\/"/g)?.length !== 1
+        || await page.locator('a[href^="https://resets.aivora.cn"]').count() !== 1
+        || await link.count() !== 1 || !await link.isVisible()
+        || (await link.innerText()).trim() !== '查询 AI 额度重置时间') throw new Error('reset_link_missing_or_duplicated');
+      await link.scrollIntoViewIfNeeded();
+      const linkState = await link.evaluate((element) => {
+        const box = element.getBoundingClientRect();
+        return {
+          height: box.height, width: box.width, fits: box.left >= 0 && box.right <= innerWidth,
+          hit: element.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)),
+          foreground: getComputedStyle(element).color,
+          background: getComputedStyle(element.closest('aside')!).backgroundColor,
+        };
+      });
+      console.log(JSON.stringify({ homeCheck: auditCase.name, ...linkState }));
+      if (linkState.height < 44 || !linkState.fits || !linkState.hit) throw new Error('reset_link_not_reachable');
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    }
     let catalogDropdownOptionIds: string[] = [];
     if (auditCase.path === '/card-products') {
       const categoryDropdown = page.locator('input[aria-label="平台分类筛选"]');
       if (await categoryDropdown.count()) {
+        await waitForMount('input[aria-label="平台分类筛选"]');
         await categoryDropdown.click();
         catalogDropdownOptionIds = await page.locator('[data-dropdown-option]').evaluateAll(
           (nodes) => nodes.map((node) => (node as HTMLElement).dataset.dropdownOption || ''),
@@ -130,6 +160,7 @@ try {
     if (auditCase.path === '/opportunities/latest') {
       const modeButtons = page.locator('[data-account-reading-modes] [data-reading-mode]');
       if (await modeButtons.count()) {
+        await waitForMount('[data-account-reading-modes] [data-reading-mode="beginner"]');
         for (const mode of ['overview', 'beginner', 'experienced']) {
           await page.locator(`[data-reading-mode="${mode}"]`).click();
           await page.waitForFunction((expected) => (
