@@ -90,7 +90,7 @@ export default async function HomePage() {
   const statItems = [
     ['公开渠道', platformCount.toLocaleString('zh-CN')],
     ['标准商品', stats.products.toLocaleString('zh-CN')],
-    ['当前可采购报价', stats.offers.toLocaleString('zh-CN')],
+    ['标记有货的报价', stats.offers.toLocaleString('zh-CN')],
     ['日报日期', stats.latestOpportunity],
   ];
 
@@ -100,12 +100,12 @@ export default async function HomePage() {
 
       <section className="market-shell grid gap-7 pb-14 pt-12 sm:pb-20 sm:pt-20 lg:grid-cols-[minmax(0,1.25fr)_minmax(20rem,0.75fr)] lg:items-end">
         <div>
-          <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-800"><span className="h-2 w-2 rounded-full bg-emerald-500" /> 公开货源持续更新</span>
+          <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-800"><span className="h-2 w-2 rounded-full bg-emerald-500" /> 公开货源与商机日报</span>
           <h1 className="market-display mt-6 max-w-4xl text-[clamp(2.7rem,7vw,5.8rem)]">找货、核价、<br />算利润</h1>
         </div>
         <div className="pb-1">
           <p className="max-w-2xl text-base leading-8 text-gray-600 sm:text-lg">为 AI 账号卖家整理公开货源。先找到可采购、可复核的商品，再核验库存、成本、售后与利润。</p>
-          <div className="mt-7 flex flex-wrap items-center gap-3"><Link href="/card-products" className="market-pill market-pill--primary"><Search className="h-4 w-4" />开始找货</Link><Link href="/opportunities/latest" className="market-pill market-pill--secondary"><Newspaper className="h-4 w-4" />看今日账号商机日报</Link></div>
+          <div className="mt-7 flex flex-wrap items-center gap-3"><Link href="/card-products" className="market-pill market-pill--primary"><Search className="h-4 w-4" />开始找货</Link><Link href="/opportunities/latest" className="market-pill market-pill--secondary"><Newspaper className="h-4 w-4" />看最新账号商机日报</Link></div>
         </div>
       </section>
 
@@ -133,7 +133,7 @@ export default async function HomePage() {
       <section className="border-y border-gray-200 bg-white/75 py-12 sm:py-16">
         <div className="market-shell">
           <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-end">
-            <div><span className="radar-kicker">Live marketplace</span><h2 className="market-display mt-3 text-3xl sm:text-4xl">数据规模不等于可用，<br />可采购才排在前面</h2><p className="mt-4 max-w-lg text-sm leading-7 text-gray-600">目录保留完整商品，但分类内优先展示有库存、有有效报价的项目。无法确认的数据不会伪装成零元或有货。</p></div>
+            <div><span className="radar-kicker">Live marketplace</span><h2 className="market-display mt-3 text-3xl sm:text-4xl">数据规模不等于可用，<br />可采购才排在前面</h2><p className="mt-4 max-w-lg text-sm leading-7 text-gray-600">日报日期只代表最新一期。报价和库存按来源分别更新，标记有货不代表现在有货，下单前请到原站核实。</p></div>
             <dl className="grid grid-cols-2 overflow-hidden rounded-2xl border border-gray-200 bg-gray-100 sm:grid-cols-4">
               {statItems.map(([label, value]) => <div key={label} className="bg-white px-4 py-5 text-left sm:px-5"><dt className="text-xs text-gray-500">{label}</dt><dd className="mt-2 break-words font-mono text-xl font-bold tabular-nums text-gray-950">{value}</dd></div>)}
             </dl>
@@ -169,7 +169,7 @@ export default async function HomePage() {
       </section>
 
       <section className="market-shell grid gap-8 py-14 lg:grid-cols-[0.8fr_1.2fr] lg:py-16">
-        <div><span className="radar-kicker">Merchant daily</span><h2 className="market-display mt-3 text-3xl sm:text-4xl">新手看第一单，<br />老商家看开盘单</h2><p className="mt-4 max-w-lg text-sm leading-7 text-gray-600">日报每天只保留可执行商品、成本口径、停止条件和收盘复盘。完整分类与全部异动继续放在实时商机台。</p><Link href="/opportunities/latest" className="market-pill market-pill--primary mt-6">打开今日账号商机日报<ArrowRight className="h-4 w-4" /></Link></div>
+        <div><span className="radar-kicker">Merchant daily</span><h2 className="market-display mt-3 text-3xl sm:text-4xl">新手看第一单，<br />老商家看开盘单</h2><p className="mt-4 max-w-lg text-sm leading-7 text-gray-600">日报每天只保留可执行商品、成本口径、停止条件和收盘复盘。完整分类与全部异动继续放在实时商机台。</p><Link href="/opportunities/latest" className="market-pill market-pill--primary mt-6">打开最新账号商机日报<ArrowRight className="h-4 w-4" /></Link></div>
         <ol className="market-card divide-y divide-gray-200 px-5 sm:px-7">
           {[
             [Bot, '确认需求', '看买家是谁、为什么现在需要，以及证据日期。'],
