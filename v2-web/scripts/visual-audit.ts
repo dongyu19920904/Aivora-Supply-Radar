@@ -44,6 +44,20 @@ if (requestedCases.length && cases.length !== requestedCases.length) {
   throw new Error(`Unknown visual audit case: ${requestedCases.filter((name) => !allCases.some((auditCase) => auditCase.name === name)).join(', ')}`);
 }
 
+// Production 31ac210 (2026-12-30): 50 distinct catalog slugs in each
+// responsive layout. Detect a substitution even if the row count matches.
+const expectedCatalog = [
+  'ai-api-relay', 'apple-id-account', 'chatgpt-codex-service', 'chatgpt-free-account', 'chatgpt-go',
+  'chatgpt-plus', 'chatgpt-plus-recharge', 'chatgpt-pro-20x', 'chatgpt-pro-5x', 'chatgpt-team-business',
+  'claude-account', 'claude-max-20x', 'claude-max-5x', 'claude-pro-month', 'claude-team-premium',
+  'claude-team-standard', 'cursor-account', 'dreamina-account', 'education-email', 'email-account',
+  'gemini-pro-recharge', 'gemini-pro-year', 'gemini-ultra', 'gift-card', 'gmail-account',
+  'google-phone-verification', 'grok-account', 'grok-super', 'icloud-email', 'identity-verification',
+  'kiro-account', 'kiro-pro-account', 'minimax-coding-plan', 'openai-api-credit', 'openai-phone-verification',
+  'other-product', 'outlook-account', 'paypal-phone-verification', 'perplexity-account', 'phone-verification',
+  'suno-account', 'super-grok', 'super-grok-heavy', 'super-grok-lite', 'telegram-account',
+  'telegram-premium', 'virtual-card', 'windsurf-account', 'x-twitter-account', 'x-twitter-premium',
+];
 const browser = await chromium.launch({ headless: true });
 const results: Array<Record<string, unknown>> = [];
 let failed = false;
@@ -348,7 +362,8 @@ try {
     const accountDailyHeroContrast = contrastRatio(diagnostics.accountDailyHeroColors);
     const accountDailyHeadingContrast = contrastRatio(diagnostics.accountDailyHeadingColors);
     const catalogFailed = auditCase.path === '/card-products' && (
-      diagnostics.catalogProductCount !== 49
+      diagnostics.catalogProductCount !== 50
+      || [...diagnostics.catalogSlugs].sort().join(',') !== expectedCatalog.join(',')
       || !diagnostics.catalogFirstNames[0]?.includes('ChatGPT')
       || !diagnostics.catalogNamesUnique
       || diagnostics.catalogSlugs.some((slug) => [
