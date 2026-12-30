@@ -78,8 +78,8 @@ export function Header() {
         <div className="border-b border-emerald-100 bg-emerald-50 text-emerald-950">
           <div className="mx-auto grid min-h-10 max-w-7xl grid-cols-[1fr_auto] items-center gap-3 px-4 text-xs sm:px-6 lg:px-8">
             <Link href="/opportunities/latest" className="flex min-w-0 items-center justify-center gap-2 font-medium hover:text-emerald-700">
-              <span className="announcement-badge shrink-0 whitespace-nowrap rounded-full border border-emerald-200 bg-white px-2 py-1 text-[11px] font-bold">今日已更新</span>
-              <span className="truncate">直接查看今天的 AI 账号商机日报</span>
+              <span className="announcement-badge shrink-0 whitespace-nowrap rounded-full border border-emerald-200 bg-white px-2 py-1 text-[11px] font-bold">商机日报</span>
+              <span className="truncate">查看最新一期 AI 账号商机</span>
               <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             </Link>
             <button type="button" onClick={() => setIsAnnouncementOpen(false)} aria-label="关闭公告" className="announcement-close rounded-full border border-emerald-200 bg-white p-1.5 text-emerald-800 hover:bg-emerald-100"><X className="h-3.5 w-3.5" /></button>
