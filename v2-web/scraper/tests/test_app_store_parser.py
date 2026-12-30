@@ -268,6 +268,35 @@ class LocalPlanMappingTests(unittest.TestCase):
             [item.subscription_name for item in result.purchases],
         )
 
+    def test_numeric_pro_names_are_not_periods_or_legacy_multipliers(self):
+        result = map_local_prices("6448311069", "us", self.priced("""
+        <li><div class="text-pair"><span>ChatGPT Pro 100</span><span>$10</span></div></li>
+        <li><div class="text-pair"><span>ChatGPT Pro 200</span><span>$20</span></div></li>
+        <li><div class="text-pair"><span>ChatGPT Pro 500</span><span>$50</span></div></li>
+        <li><div class="text-pair"><span>ChatGPT Pro 999</span><span>$99</span></div></li>
+        """))
+        self.assertEqual([p.subscription_name for p in result.purchases],
+                         ["ChatGPT Pro 100", "ChatGPT Pro 200", "ChatGPT Pro 500"])
+        self.assertEqual(result.unknown_names, ("ChatGPT Pro 999",))
+
+    def test_claude_new_monthly_plans_and_numeric_credit_packs(self):
+        result = map_local_prices("6473753684", "us", self.priced("""
+        <li><div class="text-pair"><span>Claude Max - Monthly</span><span>$30</span></div></li>
+        <li><div class="text-pair"><span>Claude Ultra - Monthly</span><span>$40</span></div></li>
+        <li><div class="text-pair"><span>250 Credits</span><span>$20</span></div></li>
+        <li><div class="text-pair"><span>Unlimited Credits</span><span>$9</span></div></li>
+        """))
+        self.assertEqual({p.subscription_name for p in result.purchases},
+                         {"Claude Max（月付）", "Claude Ultra（月付）", "250 Credits"})
+        self.assertEqual(result.unknown_names, ("Unlimited Credits",))
+
+    def test_single_supergrok_cannot_infer_a_billing_period(self):
+        result = map_local_prices("6670324846", "co", self.priced("""
+        <li><div class="text-pair"><span>SuperGrok</span><span>$30</span></div></li>
+        """))
+        self.assertEqual([p.subscription_name for p in result.purchases], ["SuperGrok（周期未标明）"])
+        self.assertFalse(result.unknown_names)
+
     def test_unknown_product_blocks_country_write(self):
         result = map_local_prices("6670324846", "us", self.priced("""
         <li><div class="text-pair"><span>Future Grok Plan</span><span>$1.00</span></div></li>

@@ -65,12 +65,19 @@ _DIRECT_PLANS = {
         "chatgpt go": "ChatGPT Go（月付）",
         "chatgpt pro 5x": "ChatGPT Pro 5x（月付）",
         "chatgpt pro 20x": "ChatGPT Pro 20x（月付）",
+        # Storefront tier numbers are part of the name, not evidence of
+        # a billing period, credit quantity, or a legacy 5x/20x equivalent.
+        "chatgpt pro 100": "ChatGPT Pro 100",
+        "chatgpt pro 200": "ChatGPT Pro 200",
+        "chatgpt pro 500": "ChatGPT Pro 500",
     },
     "6473753684": {
         "claude pro - monthly": "Claude Pro（月付）",
         "claude pro - annual": "Claude Pro（年付）",
         "claude max 5x - monthly": "Claude Max 5x（月付）",
         "claude max 20x - monthly": "Claude Max 20x（月付）",
+        "claude max - monthly": "Claude Max（月付）",
+        "claude ultra - monthly": "Claude Ultra（月付）",
     },
     "6670324846": {
         "supergrok heavy": "SuperGrok Heavy（月付）",
@@ -259,7 +266,7 @@ def _is_credit(app_id: str, name: str) -> bool:
     if app_id == "6448311069":
         return re.fullmatch(r"[1-9]\d* credits", name) is not None
     if app_id == "6473753684":
-        return name.startswith("usage credits (")
+        return name.startswith("usage credits (") or re.fullmatch(r"[1-9]\d* credits", name) is not None
     if app_id == "6670324846":
         return name.startswith("extra usage credits ")
     return False
@@ -313,6 +320,11 @@ def map_local_prices(
             periods = [("monthly", amounts[0]), ("annual", amounts[1])]
         elif len(amounts) == 1:
             amount = amounts[0]
+            if app_id == "6670324846" and normalized_name == "supergrok":
+                # A single storefront price is not evidence of a monthly plan.
+                name = "SuperGrok（周期未标明）"
+                mapped[name] = MappedPurchase(name, by_amount[amount])
+                continue
             if app_id == "6670324846" and normalized_name == "supergrok lite":
                 supergrok_monthly = period_amounts.get("supergrok", {}).get("monthly")
                 if supergrok_monthly is not None and amount != supergrok_monthly:

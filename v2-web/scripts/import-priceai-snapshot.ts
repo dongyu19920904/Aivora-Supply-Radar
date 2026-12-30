@@ -90,6 +90,8 @@ function apiBase(): string {
   return url.toString().replace(/\/$/, '');
 }
 
+class SourceThrottled extends Error {}
+
 async function fetchJson<T>(url: string): Promise<T> {
   const requestUrl = new URL(url);
   const safePath = `${requestUrl.pathname}${requestUrl.search}`;
@@ -103,6 +105,12 @@ async function fetchJson<T>(url: string): Promise<T> {
         redirect: 'error',
         signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       });
+      // Leave the previous snapshot intact. Do not spend all five attempts
+      // on a rate limit or try a different network identity.
+      if (response.status === 429) {
+        const wait = response.headers.get('retry-after');
+        throw new SourceThrottled(`priceai_http_429:retry_after_seconds=${wait && /^\d+$/.test(wait) ? Number(wait) : 'unknown'}`);
+      }
       if (!response.ok) throw new Error(`http_${response.status}`);
       if (!(response.headers.get('content-type') || '').toLowerCase().includes('application/json')) {
         throw new Error('unexpected_content_type');
@@ -111,6 +119,7 @@ async function fetchJson<T>(url: string): Promise<T> {
       if (body.byteLength > MAX_RESPONSE_BYTES) throw new Error('response_too_large');
       return JSON.parse(new TextDecoder().decode(body)) as T;
     } catch (error) {
+      if (error instanceof SourceThrottled) throw error;
       if (attempt === FETCH_ATTEMPTS) {
         const causeCode = error && typeof error === 'object' && 'cause' in error
           && error.cause && typeof error.cause === 'object' && 'code' in error.cause
